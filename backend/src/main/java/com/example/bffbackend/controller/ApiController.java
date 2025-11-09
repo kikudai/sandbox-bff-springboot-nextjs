@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -22,23 +23,38 @@ public class ApiController {
 
     @GetMapping("/message")
     public MessageResponse getMessage(HttpServletRequest request) {
-        // リクエスト情報のログ出力
-        logger.info("========== [Backend] Request Received ==========");
-        logger.info("[Backend] Method: {}", request.getMethod());
-        logger.info("[Backend] Request URI: {}", request.getRequestURI());
-        logger.info("[Backend] Query String: {}", request.getQueryString() != null ? request.getQueryString() : "none");
-        logger.info("[Backend] Remote Address: {}", request.getRemoteAddr());
-        logger.info("[Backend] Remote Host: {}", request.getRemoteHost());
-        logger.info("[Backend] Remote Port: {}", request.getRemotePort());
-        logger.info("[Backend] Protocol: {}", request.getProtocol());
+        long startTime = System.currentTimeMillis();
         
-        // リクエストヘッダーのログ出力
-        logger.info("[Backend] Request Headers:");
-        Enumeration<String> headerNames = request.getHeaderNames();
-        while (headerNames.hasMoreElements()) {
-            String headerName = headerNames.nextElement();
-            String headerValue = request.getHeader(headerName);
-            logger.info("  {}: {}", headerName, headerValue);
+        // リクエスト情報をまとめてログ出力
+        try {
+            Map<String, Object> requestInfo = new HashMap<>();
+            requestInfo.put("method", request.getMethod());
+            requestInfo.put("uri", request.getRequestURI());
+            requestInfo.put("queryString", request.getQueryString() != null ? request.getQueryString() : "");
+            requestInfo.put("remoteAddress", request.getRemoteAddr());
+            requestInfo.put("remoteHost", request.getRemoteHost());
+            requestInfo.put("remotePort", request.getRemotePort());
+            requestInfo.put("protocol", request.getProtocol());
+            
+            // ヘッダー情報をまとめる
+            Map<String, String> headers = new HashMap<>();
+            request.getHeaderNames().asIterator().forEachRemaining(headerName -> 
+                headers.put(headerName, request.getHeader(headerName))
+            );
+            requestInfo.put("headers", headers);
+            
+            String requestJson = objectMapper.writerWithDefaultPrettyPrinter()
+                .writeValueAsString(requestInfo);
+            
+            logger.info("\n" + 
+                "═════════════════════════════════════════════════════════════════\n" +
+                "                    [Backend] REQUEST RECEIVED\n" +
+                "═════════════════════════════════════════════════════════════════\n" +
+                "{}\n" +
+                "═════════════════════════════════════════════════════════════════",
+                requestJson);
+        } catch (Exception e) {
+            logger.warn("[Backend] Failed to log request info: {}", e.getMessage());
         }
         
         // レスポンスの生成
@@ -47,18 +63,33 @@ public class ApiController {
             "このメッセージはSpring Bootバックエンドから返されています。"
         );
         
-        // レスポンス情報のログ出力
-        logger.info("========== [Backend] Response ==========");
+        // レスポンス情報をまとめてログ出力
+        long processingTime = System.currentTimeMillis() - startTime;
         try {
-            String responseJson = objectMapper.writeValueAsString(response);
-            logger.info("[Backend] Response Body: {}", responseJson);
-            logger.info("[Backend] Response Status: 200 OK");
+            Map<String, Object> responseInfo = new HashMap<>();
+            responseInfo.put("status", 200);
+            responseInfo.put("statusText", "OK");
+            responseInfo.put("processingTimeMs", processingTime);
+            responseInfo.put("body", Map.of(
+                "message", response.getMessage(),
+                "japaneseMessage", response.getJapaneseMessage()
+            ));
+            
+            String responseJson = objectMapper.writerWithDefaultPrettyPrinter()
+                .writeValueAsString(responseInfo);
+            
+            logger.info("\n" + 
+                "═════════════════════════════════════════════════════════════════\n" +
+                "                    [Backend] RESPONSE SENT                      \n" +
+                "═════════════════════════════════════════════════════════════════\n" +
+                "{}\n" +
+                "═════════════════════════════════════════════════════════════════",
+                responseJson);
         } catch (Exception e) {
-            logger.error("[Backend] Failed to serialize response: {}", e.getMessage());
-            logger.info("[Backend] Response: message={}, japaneseMessage={}", 
-                response.getMessage(), response.getJapaneseMessage());
+            logger.error("[Backend] Failed to log response info: {}", e.getMessage());
+            logger.info("[Backend] Response: status=200, message={}, japaneseMessage={}, processingTimeMs={}", 
+                response.getMessage(), response.getJapaneseMessage(), processingTime);
         }
-        logger.info("=========================================");
         
         return response;
     }
