@@ -8,7 +8,7 @@
 }
 
 .container {
-  max-width: 800px;
+  max-width: 1200px;
   width: 100%;
 }
 
@@ -27,37 +27,121 @@
   margin-bottom: 2rem;
 }
 
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 768px) {
+  .comparison {
+    grid-template-columns: 1fr;
+  }
+}
+
 .card {
   background: white;
   border-radius: 8px;
   padding: 2rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.cardTitle {
+  font-size: 1.5rem;
+  margin: 0;
+  color: #1a1a1a;
+}
+
+.badge {
+  background-color: #4caf50;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.badgeWarning {
+  background-color: #ff9800;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.cardDescription {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+}
+
+.endpoint {
+  font-size: 0.85rem;
+  color: #555;
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  background-color: #f9f9f9;
+  border-left: 3px solid #0070f3;
+}
+
+.endpoint code {
+  font-family: 'Courier New', monospace;
+  background-color: #e8e8e8;
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+  font-size: 0.8rem;
 }
 
 .loading {
   text-align: center;
   color: #666;
   font-size: 1.1rem;
+  padding: 2rem 0;
 }
 
 .error {
   text-align: center;
   color: #d32f2f;
+  padding: 1rem 0;
 }
 
 .success {
   text-align: center;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
-.success h2 {
-  font-size: 1.5rem;
+.responseInfo {
   margin-bottom: 1rem;
-  color: #1a1a1a;
+  padding: 0.5rem;
+  background-color: #e3f2fd;
+  border-radius: 4px;
+}
+
+.responseTime {
+  font-size: 0.9rem;
+  color: #1976d2;
+  font-weight: bold;
 }
 
 .message {
   font-size: 1.1rem;
-  margin: 1rem 0;
+  margin: 0.5rem 0;
   padding: 1rem;
   background-color: #f5f5f5;
   border-radius: 4px;
@@ -74,6 +158,7 @@
   border-radius: 4px;
   cursor: pointer;
   transition: background-color 0.2s;
+  width: 100%;
 }
 
 .button:hover {
